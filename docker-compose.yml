@@ -1,0 +1,41 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: mini-test-postgres
+    environment:
+      POSTGRES_DB: mini-test
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  data-api:
+    build:
+      context: ./data-api
+    container_name: data-api
+    environment:
+      INTERNAL_TOKEN: ${INTERNAL_TOKEN}
+    ports:
+      - "8081:8081"
+
+  auth-api:
+    build:
+      context: ./auth-api
+    container_name: auth-api
+    depends_on:
+      - postgres
+      - data-api
+    environment:
+      POSTGRES_URL: ${POSTGRES_URL}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      INTERNAL_TOKEN: ${INTERNAL_TOKEN}
+      DATA_API_URL: ${DATA_API_URL}
+    ports:
+      - "8080:8080"
+
+volumes:
+  postgres_data:
